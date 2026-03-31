@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Finance Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div class="app-container">
+        <aside class="sidebar">
+            <h2>FinanceJS</h2>
+            <nav>
+                <a id="nav-overview" href="#overview" class="nav-link">Overview</a>
+                <a id="nav-history" href="#history" class="nav-link">History</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div id="overview" class="overview-section">
+            
+            <section class="stats-grid">
+                <div class="card">
+                    <h3>Total Balance</h3>
+                    <p id="total-balance">$0.00</p>
+                </div>
+                <div class="card income">
+                    <h3>Income</h3>
+                    <p id="total-income">$0.00</p>
+                </div>
+                <div class="card expenses">
+                    <h3>Expenses</h3>
+                    <p id="total-expenses">$0.00</p>
+                </div>
+            </section>
+
+            <section class="charts-section">
+                <div class="chart-container">
+                    <canvas id="expenseChart"></canvas>
+                </div>
+            </section>
+
+            <section class="form-section">
+                <form id="transaction-form">
+                    <input type="text" id="desc" placeholder="Description" required>
+                    <input type="number" id="amount" placeholder="Amount (use - for expense)" required>
+                    <select id="category">
+                        <option value="Food">Food</option>
+                        <option value="Rent">Rent</option>
+                        <option value="Salary">Salary</option>
+                        <option value="Leisure">Leisure</option>
+                    </select>
+                    <button type="submit">Add Transaction</button>
+                </form>
+            </section>
+            </div>
+
+            <section id="history" class="history-section hidden">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Amount</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transaction-list">
+                        </tbody>
+                </table>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
