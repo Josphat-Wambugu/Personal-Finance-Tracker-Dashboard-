@@ -1,81 +1,241 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Personal Finance Tracker</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ledger — Personal Finance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <div class="app-container">
-        <aside class="sidebar">
-            <h2>FinanceJS</h2>
-            <nav>
-                <a id="nav-overview" href="#overview" class="nav-link">Overview</a>
-                <a id="nav-history" href="#history" class="nav-link">History</a>
-            </nav>
-        </aside>
+<div class="app">
 
-        <main class="main-content">
-            <div id="overview" class="overview-section">
-            
-            <section class="stats-grid">
-                <div class="card">
-                    <h3>Total Balance</h3>
-                    <p id="total-balance">$0.00</p>
-                </div>
-                <div class="card income">
-                    <h3>Income</h3>
-                    <p id="total-income">$0.00</p>
-                </div>
-                <div class="card expenses">
-                    <h3>Expenses</h3>
-                    <p id="total-expenses">$0.00</p>
-                </div>
-            </section>
+  <!-- Sidebar Nav -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-mark">L</span>
+      <span class="logo-text">Ledger</span>
+    </div>
+    <ul class="nav-links">
+      <li><button class="nav-btn active" onclick="showPage('page-overview')" id="nav-overview">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Overview
+      </button></li>
+      <li><button class="nav-btn" onclick="showPage('page-dashboard')" id="nav-dashboard">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Dashboard
+      </button></li>
+      <li><button class="nav-btn" onclick="showPage('page-transactions')" id="nav-transactions">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        Transactions
+      </button></li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="month-badge" id="current-month-badge"></div>
+    </div>
+  </nav>
 
-            <section class="charts-section">
-                <div class="chart-container">
-                    <canvas id="expenseChart"></canvas>
-                </div>
-            </section>
+  <!-- Main Content -->
+  <main class="main-content">
 
-            <section class="form-section">
-                <form id="transaction-form">
-                    <input type="text" id="desc" placeholder="Description" required>
-                    <input type="number" id="amount" placeholder="Amount (use - for expense)" required>
-                    <select id="category">
-                        <option value="Food">Food</option>
-                        <option value="Rent">Rent</option>
-                        <option value="Salary">Salary</option>
-                        <option value="Leisure">Leisure</option>
-                    </select>
-                    <button type="submit">Add Transaction</button>
-                </form>
-            </section>
+    <!-- PAGE 1: OVERVIEW -->
+    <div class="page-content" id="page-overview">
+      <div class="page-header">
+        <h1>Overview <span class="serif-italic">& Setup</span></h1>
+        <p class="page-subtitle">Configure your financial baseline</p>
+      </div>
+
+      <div class="overview-grid">
+
+        <!-- Summary Cards -->
+        <div class="stat-card accent">
+          <div class="stat-label">Net Balance</div>
+          <div class="stat-value" id="ov-net-balance">$0</div>
+          <div class="stat-sub" id="ov-net-sub">No transactions yet</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Income</div>
+          <div class="stat-value green" id="ov-total-income">$0</div>
+          <div class="stat-sub" id="ov-income-count">0 entries</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Expenses</div>
+          <div class="stat-value red" id="ov-total-expenses">$0</div>
+          <div class="stat-sub" id="ov-expense-count">0 entries</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Budget Remaining</div>
+          <div class="stat-value" id="ov-budget-remaining">—</div>
+          <div class="stat-sub" id="ov-budget-pct">Set income goal to track</div>
+        </div>
+
+        <!-- Budget Settings -->
+        <div class="settings-panel">
+          <h2 class="panel-title">Income Goal</h2>
+          <div class="form-group">
+            <label>Monthly Income Goal</label>
+            <div class="input-prefix">
+              <span>$</span>
+              <input type="number" id="income-goal" placeholder="5000" min="0" oninput="saveSettings()">
             </div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" id="income-progress-bar"></div>
+            </div>
+            <span class="progress-label" id="income-progress-label">0% of goal reached</span>
+          </div>
+        </div>
 
-            <section id="history" class="history-section hidden">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Date</th>
-                            <th>Description</th>
-                            <th>Category</th>
-                            <th>Amount</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="transaction-list">
-                        </tbody>
-                </table>
-            </section>
+        <div class="settings-panel">
+          <h2 class="panel-title">Budget Limits <span class="serif-italic">by category</span></h2>
+          <div class="budget-limits-grid" id="budget-limits-grid"></div>
+        </div>
 
-        </main>
+        <div class="settings-panel full-width">
+          <h2 class="panel-title">Category Spend <span class="serif-italic">vs budget</span></h2>
+          <div class="category-bars" id="category-bars"></div>
+        </div>
+
+      </div>
     </div>
 
-    <script src="app.js"></script>
+    <!-- PAGE 2: DASHBOARD -->
+    <div class="page-content" id="page-dashboard" style="display:none">
+      <div class="page-header">
+        <h1>Dashboard <span class="serif-italic">Visuals</span></h1>
+        <p class="page-subtitle">A bird's-eye view of your finances</p>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="chart-card span-1">
+          <div class="chart-card-header">
+            <h3>Expense Breakdown</h3>
+            <span class="chart-badge">by category</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="pie-chart"></canvas>
+          </div>
+        </div>
+        <div class="chart-card span-1">
+          <div class="chart-card-header">
+            <h3>Income vs Expenses</h3>
+            <span class="chart-badge">monthly</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="bar-chart"></canvas>
+          </div>
+        </div>
+        <div class="chart-card span-2">
+          <div class="chart-card-header">
+            <h3>Spending Trend</h3>
+            <span class="chart-badge">cumulative daily</span>
+          </div>
+          <div class="chart-wrap chart-wrap-wide">
+            <canvas id="line-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 3: TRANSACTIONS -->
+    <div class="page-content" id="page-transactions" style="display:none">
+      <div class="page-header">
+        <h1>Transaction <span class="serif-italic">History</span></h1>
+        <p class="page-subtitle">Every dollar, accounted for</p>
+      </div>
+
+      <div class="transactions-layout">
+
+        <!-- Add Transaction Form -->
+        <div class="tx-form-panel">
+          <h2 class="panel-title">Add Transaction</h2>
+          <div class="form-group">
+            <label>Description</label>
+            <input type="text" id="tx-desc" placeholder="e.g. Grocery run">
+          </div>
+          <div class="form-group">
+            <label>Amount</label>
+            <div class="input-prefix">
+              <span>$</span>
+              <input type="number" id="tx-amount" placeholder="0.00" min="0" step="0.01">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="tx-category">
+              <option value="Housing">Housing</option>
+              <option value="Food">Food</option>
+              <option value="Transport">Transport</option>
+              <option value="Health">Health</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Utilities">Utilities</option>
+              <option value="Salary" >Salary</option>
+              <option value="Freelance">Freelance</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="tx-date">
+          </div>
+          <div class="form-group">
+            <label>Type</label>
+            <div class="type-toggle">
+              <button class="type-btn expense active" id="btn-expense" onclick="setType('expense')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+                Expense
+              </button>
+              <button class="type-btn income" id="btn-income" onclick="setType('income')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                Income
+              </button>
+            </div>
+          </div>
+          <button class="add-btn" onclick="addTransaction()">Add Entry</button>
+          <div class="form-msg" id="form-msg"></div>
+        </div>
+
+        <!-- Transaction List -->
+        <div class="tx-list-panel">
+          <div class="tx-list-header">
+            <h2 class="panel-title" style="margin:0">All Entries</h2>
+            <div class="search-wrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="search-input" placeholder="Search transactions…" oninput="renderTransactions()">
+            </div>
+          </div>
+          <div class="tx-table-wrap">
+            <table class="tx-table">
+              <thead>
+                <tr>
+                  <th>Description</th>
+                  <th>Category</th>
+                  <th>Date</th>
+                  <th>Amount</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="tx-tbody"></tbody>
+            </table>
+            <div class="tx-empty" id="tx-empty">
+              <div class="empty-icon">∅</div>
+              <p>No transactions yet. Add your first entry.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="charts.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
